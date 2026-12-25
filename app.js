@@ -250,7 +250,7 @@
       author: author || "אנונימי",
       rating: checkedStar ? normalizeRating(checkedStar.value) : null,
       text: textarea ? textarea.value.trim() : "",
-      status: "approved",
+      status: "pending",
       createdAt: new Date().toISOString()
     };
     if (productId) {
@@ -581,18 +581,13 @@
 
     window.BELLA_DB.collection("comments")
       .add(payload)
-      .then(function (docRef) {
-        payload.id = docRef.id;
-        data.comments.push(payload);
-        if (payload.productId) {
-          refreshCommentSections(payload.productId);
-          var card = document.getElementById("product-" + payload.productId);
-          var newOut = card ? card.querySelector(".form-response") : null;
-          if (newOut) newOut.textContent = "התגובה נשמרה!";
-        } else {
-          refreshCommentSections();
-          var shopOut = shopCommentsEl ? shopCommentsEl.querySelector(".form-response") : null;
-          if (shopOut) shopOut.textContent = "התגובה נשמרה!";
+      .then(function () {
+        form.reset();
+        if (submitBtn) submitBtn.disabled = false;
+        if (out) {
+          out.textContent =
+            pickCommentResponse() +
+            ' התגובה נשלחה לבדיקה ע"י בלה וסביר להניח שתפורסם מתי שיהיה לה כוח לבדוק.';
         }
       })
       .catch(function (err) {
