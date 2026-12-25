@@ -177,7 +177,7 @@
           '<p class="comment-author">' + esc(c.author) + "</p>" +
           renderStars(rating) +
           "</div>" +
-          '<p class="comment-text">' + esc(c.text) + "</p>" +
+          '<p class="comment-text">' + esc(String(c.text || "").replace(/_/g, "-")) + "</p>" +
           "</li>"
         );
       })
@@ -376,19 +376,38 @@
       commentListHtml(shopComments()) + commentFormHtml({ target: "shop" });
   }
 
-  // ---------- הצגה/הסתרה של תיאור המוצר ותגובות בכרטיס מוצר ----------
+  // ---------- הצגה/הסתרה של תיאור המוצר ותגובות בכרטיס מוצר (פתיחה של אחד סוגרת את השני) ----------
   document.addEventListener("click", function (event) {
     var tabBtn = event.target.closest(".product-tab-btn");
     if (!tabBtn) return;
     var card = tabBtn.closest(".product-card");
     if (!card) return;
     var panelName = tabBtn.getAttribute("data-panel");
-    var panel = card.querySelector(panelName === "desc" ? ".product-panel-desc" : ".product-panel-comments");
-    if (!panel) return;
-    var isHidden = panel.hidden;
-    panel.hidden = !isHidden;
-    tabBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
-    tabBtn.classList.toggle("is-active", isHidden);
+    var descPanel = card.querySelector(".product-panel-desc");
+    var commentsPanel = card.querySelector(".product-panel-comments");
+    var descBtn = card.querySelector('.product-tab-btn[data-panel="desc"]');
+    var commentsBtn = card.querySelector('.product-tab-btn[data-panel="comments"]');
+    var targetPanel = panelName === "desc" ? descPanel : commentsPanel;
+    if (!targetPanel) return;
+
+    var willOpen = targetPanel.hidden;
+
+    if (descPanel) descPanel.hidden = true;
+    if (commentsPanel) commentsPanel.hidden = true;
+    if (descBtn) {
+      descBtn.setAttribute("aria-expanded", "false");
+      descBtn.classList.remove("is-active");
+    }
+    if (commentsBtn) {
+      commentsBtn.setAttribute("aria-expanded", "false");
+      commentsBtn.classList.remove("is-active");
+    }
+
+    if (willOpen) {
+      targetPanel.hidden = false;
+      tabBtn.setAttribute("aria-expanded", "true");
+      tabBtn.classList.add("is-active");
+    }
   });
 
   // ---------- הצגה/הסתרה של עוד תגובות (חלון תגובות מתרחב) ----------
@@ -530,12 +549,31 @@
   }
 
   if (window.BELLA_DB) {
-    window.BELLA_DB.collection("comments")
-      .where("status", "==", "approved")
-      .get()
-      .then(function (snapshot) {
+    Promise.all([
+      window.BELLA_DB.collection("comments").where("status", "==", "approved").get(),
+      window.BELLA_DB.collection("deleted_comments").get().catch(function () { return null; })
+    ])
+      .then(function (results) {
+        var snapshot = results[0];
+        var deletedSnap = results[1];
+        var deletedIds = {};
+        if (deletedSnap) {
+          deletedSnap.forEach(function (doc) {
+            deletedIds[doc.id] = true;
+          });
+        }
+
+        var changed = false;
+        if (Object.keys(deletedIds).length) {
+          data.comments = data.comments.filter(function (c) {
+            return !deletedIds[c.id];
+          });
+          changed = true;
+        }
+
         var loaded = [];
         snapshot.forEach(function (doc) {
+          if (deletedIds[doc.id]) return;
           var item = doc.data() || {};
           item.id = doc.id;
           loaded.push(item);
@@ -545,6 +583,9 @@
         });
         if (loaded.length) {
           data.comments = data.comments.concat(loaded);
+          changed = true;
+        }
+        if (changed) {
           refreshCommentSections();
         }
       })
