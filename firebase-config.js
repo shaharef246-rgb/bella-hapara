@@ -18,4 +18,7 @@
     firebase.initializeApp(firebaseConfig);
   }
   window.BELLA_DB = firebase.firestore();
+  if (typeof firebase.auth === "function") {
+    window.BELLA_AUTH = firebase.auth();
+  }
 })();
