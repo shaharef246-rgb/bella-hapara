@@ -57,13 +57,14 @@
 
   function renderItems(items, isPending) {
     if (!items.length) {
-      return '<p class="no-comments">' + (isPending ? "אין תגובות שממתינות לאישור." : "אין תגובות מאושרות ב-Firestore.") + "</p>";
+      return '<p class="no-comments">' + (isPending ? "אין תגובות שממתינות לאישור." : "אין תגובות מאושרות.") + "</p>";
     }
     return items
       .map(function (c) {
         var approveBtn = isPending
           ? '<button type="button" class="admin-btn-approve" data-action="approve" data-id="' + esc(c.id) + '">אשר פרסום</button>'
           : "";
+        var sourceAttr = c._static ? ' data-source="static"' : ' data-source="firestore"';
         return (
           '<article class="admin-comment-item" data-id="' + esc(c.id) + '">' +
           '<div class="admin-comment-top">' +
@@ -74,10 +75,10 @@
           "</div>" +
           '<span class="admin-date">' + esc(formatDate(c.createdAt)) + "</span>" +
           "</div>" +
-          '<p class="admin-comment-text">' + esc(c.text) + "</p>" +
+          '<p class="admin-comment-text">' + esc(String(c.text || "").replace(/_/g, "-")) + "</p>" +
           '<div class="admin-comment-actions">' +
           approveBtn +
-          '<button type="button" class="admin-btn-delete" data-action="delete" data-id="' + esc(c.id) + '">מחק</button>' +
+          '<button type="button" class="admin-btn-delete" data-action="delete" data-id="' + esc(c.id) + '"' + sourceAttr + '>מחק</button>' +
           "</div>" +
           "</article>"
         );
@@ -91,12 +92,24 @@
       return;
     }
     if (statusEl) statusEl.textContent = "טוען תגובות...";
-    db.collection("comments")
-      .get()
-      .then(function (snapshot) {
+    Promise.all([
+      db.collection("comments").get(),
+      db.collection("deleted_comments").get().catch(function () { return null; })
+    ])
+      .then(function (results) {
+        var snapshot = results[0];
+        var deletedSnap = results[1];
+        var deletedIds = {};
+        if (deletedSnap) {
+          deletedSnap.forEach(function (doc) {
+            deletedIds[doc.id] = true;
+          });
+        }
+
         var pending = [];
         var approved = [];
         snapshot.forEach(function (doc) {
+          if (deletedIds[doc.id]) return;
           var item = doc.data() || {};
           item.id = doc.id;
           if (item.status === "approved") {
@@ -105,6 +118,24 @@
             pending.push(item);
           }
         });
+
+        var staticComments = Array.isArray(data.comments) ? data.comments : [];
+        staticComments.forEach(function (c) {
+          if (c.status === "approved" && !deletedIds[c.id]) {
+            approved.push({
+              id: c.id,
+              productId: c.productId,
+              target: c.target,
+              author: c.author,
+              rating: c.rating,
+              text: c.text,
+              status: c.status,
+              createdAt: c.createdAt || "",
+              _static: true
+            });
+          }
+        });
+
         pending.sort(function (a, b) {
           return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
         });
@@ -198,10 +229,11 @@
           if (statusEl) statusEl.textContent = "שגיאה באישור התגובה (בדוק Firestore Rules).";
         });
     } else if (action === "delete") {
-      db.collection("comments")
-        .doc(id)
-        .delete()
-        .then(loadComments)
+      var source = btn.getAttribute("data-source");
+      var op = source === "static"
+        ? db.collection("deleted_comments").doc(id).set({ id: id, deletedAt: new Date().toISOString() })
+        : db.collection("comments").doc(id).delete();
+      op.then(loadComments)
         .catch(function (err) {
           console.error(err);
           btn.disabled = false;
