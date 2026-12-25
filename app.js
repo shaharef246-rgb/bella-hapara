@@ -551,15 +551,25 @@
   if (window.BELLA_DB) {
     Promise.all([
       window.BELLA_DB.collection("comments").where("status", "==", "approved").get(),
-      window.BELLA_DB.collection("deleted_comments").get().catch(function () { return null; })
+      window.BELLA_DB.collection("deleted_comments").get().catch(function () { return null; }),
+      window.BELLA_DB.collection("edited_comments").get().catch(function () { return null; })
     ])
       .then(function (results) {
         var snapshot = results[0];
         var deletedSnap = results[1];
+        var editedSnap = results[2];
+
         var deletedIds = {};
         if (deletedSnap) {
           deletedSnap.forEach(function (doc) {
             deletedIds[doc.id] = true;
+          });
+        }
+
+        var editedMap = {};
+        if (editedSnap) {
+          editedSnap.forEach(function (doc) {
+            editedMap[doc.id] = doc.data() || {};
           });
         }
 
@@ -569,6 +579,18 @@
             return !deletedIds[c.id];
           });
           changed = true;
+        }
+
+        if (Object.keys(editedMap).length) {
+          data.comments.forEach(function (c) {
+            if (editedMap[c.id]) {
+              var ed = editedMap[c.id];
+              if (ed.author != null) c.author = ed.author;
+              if (ed.rating != null) c.rating = ed.rating;
+              if (ed.text != null) c.text = ed.text;
+              changed = true;
+            }
+          });
         }
 
         var loaded = [];
