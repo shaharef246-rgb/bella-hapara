@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בלה הפרה — ראשי</title>
+  <meta name="description" content="בלה הפרה: חנות שלא מוכרת כלום ולא מבקשת כסף.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">דלג לתוכן</a>
+  <!-- כותרת וניווט: מופיעים בכל ארבעת העמודים. אם משנים כאן, לשנות בכולם. -->
+  <header class="site-header">
+    <div class="brand">
+      <a class="brand-name" href="index.html">בלה הפרה</a>
+      <span class="brand-tagline">החנות שלך לכל מה שצריך</span>
+    </div>
+    <nav class="site-nav" aria-label="ניווט ראשי">
+      <a href="index.html" aria-current="page">ראשי</a>
+      <a href="vision.html">חזונה של בלה הפרה</a>
+      <a href="beliefs.html">במה מאמינים בבלה הפרה</a>
+      <a href="links.html">קישורים</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="home-main">
+    <section class="hero hero-store">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <!-- לעריכה: כותרת וטקסט פתיחה -->
+          <p class="hero-eyebrow">הזמנות אונליין • קטלוג ראשי</p>
+          <h1>ברוכים הבאים לבלה הפרה</h1>
+          <p class="hero-subtitle">
+            החנות היחידה שלא מוכרת כלום, לא מבקשת כסף, ובכל זאת
+            מתנהגת כאילו היא עסק רציני מאוד.
+          </p>
+          <ul class="store-perks" aria-label="תנאי שירות החנות">
+            <li><strong>משלוחים:</strong> לא מתקיימים לכל הארץ</li>
+            <li><strong>קופה:</strong> סגורה 24/7</li>
+            <li><strong>שירות לקוחות:</strong> סביר לפעמים</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="button-link" href="#products-title">לכל המוצרים</a>
+            <a class="button-link button-secondary" href="https://maps.app.goo.gl/2kGhxwSBvdQjvmPy5?g_st=aw" target="_blank" rel="noopener noreferrer">
+              מצאו אותנו בגוגל מפות
+            </a>
+          </div>
+        </div>
+
+        <aside class="store-cart-widget" aria-label="מצב סל הזמנה">
+          <div class="cart-widget-head">
+            <span aria-hidden="true">🛒</span>
+            <strong>סל הקניות שלך</strong>
+          </div>
+          <p class="cart-widget-count">0 פריטים בסל</p>
+          <p class="cart-widget-total" hidden></p>
+          <button type="button" id="fake-checkout-btn" class="cart-widget-btn">מעבר לקופה</button>
+          <p id="fake-checkout-msg" class="cart-response" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="home-products" aria-labelledby="products-title">
+      <div class="catalog-toolbar">
+        <div class="catalog-heading">
+          <h2 id="products-title">המוצרים שלנו</h2>
+          <p id="products-count" class="products-count"></p>
+        </div>
+        <div class="catalog-controls">
+          <label class="search-label" for="product-search">
+            <span class="sr-only">חיפוש מוצר</span>
+            <input type="search" id="product-search" placeholder="חפש מוצר בקטלוג...">
+          </label>
+          <div id="category-filters" class="category-filters" role="group" aria-label="סינון לפי קטגוריה"></div>
+        </div>
+      </div>
+
+      <!-- המוצרים נטענים מקובץ data.js. להוספת מוצר עורכים שם, לא כאן. -->
+      <div id="products" class="products-grid"></div>
+      <noscript>
+        <p>המוצרים דורשים JavaScript. בלה מתנצלת, ואז חוזרת בה.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <!-- לעריכה: שורת תחתית -->
+    <p>בלה הפרה © שנה כלשהי. כל הזכויות שמורות.</p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
