@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בלה הפרה — קישורים</title>
+  <meta name="description" content="קישורים מוזרים ותגובות על בלה הפרה.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="directory">
+  <a class="skip-link" href="#main-content">דלג לתוכן</a>
+  <!-- כותרת וניווט: מופיעים בכל ארבעת העמודים. אם משנים כאן, לשנות בכולם. -->
+  <header class="site-header">
+    <div class="brand">
+      <a class="brand-name" href="index.html">בלה הפרה</a>
+      <span class="brand-tagline">החנות שלך לכל מה שצריך</span>
+    </div>
+    <nav class="site-nav" aria-label="ניווט ראשי">
+      <a href="index.html">ראשי</a>
+      <a href="vision.html">חזונה של בלה הפרה</a>
+      <a href="beliefs.html">במה מאמינים בבלה הפרה</a>
+      <a href="links.html" aria-current="page">קישורים</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <h1>קישורים</h1>
+
+    <section class="directory-box" aria-labelledby="weird-links-title">
+      <h2 id="weird-links-title">קישורים מוזרים</h2>
+      <ul>
+        <li>
+          <a href="https://maps.app.goo.gl/2kGhxwSBvdQjvmPy5?g_st=aw" target="_blank" rel="noopener noreferrer">
+            בלה הפרה בגוגל מפות
+          </a>
+          — החנות עצמה. לא מוכרת כלום, גם שם.
+        </li>
+        <!-- לעריכה — תבנית להוספת קישור מוזר:
+             העתק את בלוק ה-<li> הבא והחלף:
+             1. כתובת (href="...")
+             2. כותרת (הטקסט שבתוך <a>...</a>)
+             3. תיאור קצר (אחרי המקף)
+        <li>
+          <a href="https://example.com" target="_blank" rel="noopener noreferrer">כותרת הקישור</a>
+          — תיאור קצר של הקישור המוזר.
+        </li>
+        -->
+        <li>[כאן ייכנס קישור מוזר. לעריכה בקובץ links.html — כותרת, תיאור קצר, כתובת.]</li>
+        <li>[כאן ייכנס עוד קישור מוזר. לעריכה בקובץ links.html — כותרת, תיאור קצר, כתובת.]</li>
+      </ul>
+    </section>
+
+    <section class="directory-box" aria-labelledby="shop-comments-title">
+      <h2 id="shop-comments-title">תגובות על החנות</h2>
+      <!-- התגובות נטענות מקובץ data.js (אלה עם target: "shop").
+           הטופס לא שומר כלום — זו בדיחה, לא תקלה. -->
+      <div id="shop-comments"></div>
+      <noscript>
+        <p>התגובות דורשות JavaScript. בלה מתנצלת, ואז חוזרת בה.</p>
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>בלה הפרה © שנה כלשהי. כל הזכויות שמורות.</p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
