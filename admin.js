@@ -155,7 +155,16 @@
         })
         .catch(function (err) {
           console.error(err);
-          if (loginStatus) loginStatus.textContent = "אימייל או סיסמה שגויים (או ש-Email/Password לא מופעל ב-Firebase).";
+          if (loginStatus) {
+            var code = err && err.code ? err.code : "";
+            if (code === "auth/unauthorized-domain") {
+              loginStatus.textContent = "הדומיין shaharef246-rgb.github.io לא מאושר ב-Firebase (Authentication → Settings → Authorized domains).";
+            } else if (code === "auth/operation-not-allowed") {
+              loginStatus.textContent = "ספק Email/Password אינו מופעל ב-Firebase Authentication.";
+            } else {
+              loginStatus.textContent = "אימייל או סיסמה שגויים (" + (code || "שגיאה לא ידועה") + ").";
+            }
+          }
         });
     });
   }
