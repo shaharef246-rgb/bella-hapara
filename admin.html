@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>בלה הפרה — ניהול ואישור תגובות</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="directory">
+  <a class="skip-link" href="#main-content">דלג לתוכן</a>
+  <header class="site-header">
+    <div class="brand">
+      <a class="brand-name" href="index.html">בלה הפרה</a>
+      <span class="brand-tagline">ניהול ואישור תגובות</span>
+    </div>
+    <nav class="site-nav" aria-label="ניווט ראשי">
+      <a href="index.html">ראשי</a>
+      <a href="vision.html">חזונה של בלה הפרה</a>
+      <a href="beliefs.html">במה מאמינים בבלה הפרה</a>
+      <a href="links.html">קישורים</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="admin-main">
+    <h1>אישור תגובות — בלה הפרה</h1>
+
+    <section id="admin-login-box" class="admin-card">
+      <h2>התחברות מנהל</h2>
+      <p class="admin-note">התחבר עם האימייל והסיסמה שהגדרת ב-Firebase Authentication.</p>
+      <form id="admin-login-form" class="admin-login-form">
+        <label>
+          אימייל
+          <input type="email" id="admin-email" required autocomplete="username" placeholder="name@example.com">
+        </label>
+        <label>
+          סיסמה
+          <input type="password" id="admin-password" required autocomplete="current-password" placeholder="••••••••">
+        </label>
+        <button type="submit">התחבר</button>
+        <p id="admin-login-status" class="form-response" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="admin-panel" class="admin-panel" hidden>
+      <div class="admin-toolbar admin-card">
+        <div>
+          <strong id="admin-user-label">מחובר</strong>
+          <p id="admin-status" class="admin-note" role="status" aria-live="polite"></p>
+        </div>
+        <div class="admin-toolbar-actions">
+          <button type="button" id="admin-refresh-btn" class="button-secondary">רענן תגובות</button>
+          <button type="button" id="admin-logout-btn">התנתק</button>
+        </div>
+      </div>
+
+      <section class="admin-card">
+        <h2>ממתינות לאישור (<span id="pending-count">0</span>)</h2>
+        <div id="pending-list" class="admin-list"></div>
+      </section>
+
+      <section class="admin-card">
+        <h2>תגובות שאושרו ב-Firestore (<span id="approved-count">0</span>)</h2>
+        <div id="approved-list" class="admin-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>בלה הפרה — ממשק ניהול תגובות.</p>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
