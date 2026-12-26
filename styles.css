@@ -729,25 +729,75 @@ body.weird h1 { font-family: "Courier New", monospace; letter-spacing: 0.02em; }
 }
 .window .placeholder { background: transparent; border-color: var(--accent); color: #6b5546; }
 
-/* ---------- עמוד מוזר: קישורים (מדריך ישן) ---------- */
+/* ---------- עמוד מוזר: קישורים (מדריך ישן ומשונה) ---------- */
 body.directory {
-  background: #fdfdf5;
-  font-family: "Times New Roman", Times, serif;
+  background-color: #f6f0c8;
+  background-image:
+    radial-gradient(#d8c78e 1.5px, transparent 1.5px),
+    linear-gradient(135deg, rgba(181, 69, 32, 0.05) 25%, transparent 25%);
+  background-size: 20px 20px, 40px 40px;
+  font-family: "Times New Roman", "Courier New", serif;
 }
-body.directory h1 { text-align: center; text-decoration: underline; }
+body.directory h1 {
+  text-align: center;
+  text-decoration: wavy underline var(--accent);
+  font-family: "Courier New", monospace;
+  font-size: 2.2rem;
+  letter-spacing: 0.06em;
+  text-shadow: 3px 3px 0 #e6d39c;
+  transform: rotate(-1deg);
+}
 .directory-box {
-  border: 3px double var(--brown);
-  background: #fff;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  border: 4px dashed var(--brown-dark);
+  background: #fffdf2;
+  padding: 1.35rem;
+  margin-bottom: 1.75rem;
+  box-shadow: 8px 8px 0 var(--brown);
+  transition: transform 0.18s ease;
 }
-.directory-box ul { padding-inline-start: 1.4rem; }
-.directory-box a { color: var(--old-link); }
+.directory-box:nth-of-type(odd) { transform: rotate(-0.7deg); }
+.directory-box:nth-of-type(even) { transform: rotate(0.6deg); background: #fdf7ff; border-style: double; border-color: #5b2c6f; }
+.directory-box h2 {
+  font-family: "Courier New", monospace;
+  display: inline-block;
+  background: #ffe97f;
+  padding: 0.15rem 0.6rem;
+  border: 2px solid #111;
+  box-shadow: 3px 3px 0 #111;
+  margin-top: 0;
+}
+.directory-box ul {
+  padding-inline-start: 1.4rem;
+  list-style-type: "🌀 ";
+}
+.directory-box li {
+  margin-bottom: 0.7rem;
+  padding: 0.35rem 0.55rem;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px dotted var(--tan);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.directory-box li:hover {
+  transform: translateX(-4px) rotate(-0.4deg);
+  background: #fff3b0;
+}
+.directory-box a {
+  color: var(--old-link);
+  font-weight: 700;
+  word-break: break-all;
+}
+.raw-weird-link {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-family: "Courier New", monospace;
+  font-size: 0.96rem;
+}
 .directory-box a:visited { color: var(--old-visited); }
-.directory .comment { background: #fdfdf5; border-radius: 0; }
-.directory .fake-comment-form textarea { border-radius: 0; }
-.directory button { border-radius: 0; background: #e8e8e8; color: #111; border: 2px outset #bbb; }
-.directory button:hover { background: #ddd; }
+.directory .comment { background: #fdfdf5; border-radius: 0; border: 2px dashed var(--brown); }
+.directory .fake-comment-form textarea { border-radius: 0; border: 2px inset #bbb; }
+.directory button { border-radius: 0; background: #e8e8e8; color: #111; border: 2px outset #bbb; font-family: "Courier New", monospace; font-weight: 700; }
+.directory button:hover { background: #ffe97f; }
 .hit-counter {
   text-align: center;
   font-family: "Courier New", monospace;
