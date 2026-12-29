@@ -549,6 +549,114 @@
   }
 
   if (window.BELLA_DB) {
+    // טעינת מוצרים מותאמים אישית שנוספו מהניהול
+    if (productsEl) {
+      window.BELLA_DB.collection("custom_products")
+        .get()
+        .then(function (snap) {
+          var custom = [];
+          snap.forEach(function (doc) {
+            var p = doc.data() || {};
+            p.id = doc.id;
+            custom.push(p);
+          });
+          if (custom.length) {
+            custom.sort(function (a, b) {
+              return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+            });
+            data.products = data.products.concat(custom);
+            renderCategoryFilters();
+            renderProducts();
+          }
+        })
+        .catch(function (err) {
+          console.warn("Custom products load error:", err);
+        });
+    }
+
+    // טעינת קישורים מסודרים מהניהול (עמוד קישורים)
+    var weirdLinksList = document.getElementById("weird-links-list");
+    if (weirdLinksList) {
+      window.BELLA_DB.collection("site_config")
+        .doc("links")
+        .get()
+        .then(function (doc) {
+          if (!doc.exists) return;
+          var cfg = doc.data() || {};
+          var items = Array.isArray(cfg.items) ? cfg.items : [];
+          if (!items.length) return;
+          weirdLinksList.innerHTML = items
+            .map(function (item) {
+              var url = esc(item.url || "");
+              if (item.label) {
+                var note = item.note ? " " + esc(item.note) : "";
+                return (
+                  '<li><a href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+                  esc(item.label) + "</a>" + note + "</li>"
+                );
+              }
+              return (
+                '<li><a class="raw-weird-link" href="' + url +
+                '" target="_blank" rel="noopener noreferrer">' + url + "</a></li>"
+              );
+            })
+            .join("");
+        })
+        .catch(function (err) {
+          console.warn("Links config load error:", err);
+        });
+    }
+
+    // טעינת תיאוריות קונספירציה נוספות וסידורן (עמוד במה מאמינים)
+    var windowsWrap = document.querySelector(".windows");
+    if (windowsWrap) {
+      window.BELLA_DB.collection("site_config")
+        .doc("conspiracies")
+        .get()
+        .then(function (doc) {
+          if (!doc.exists) return;
+          var cfg = doc.data() || {};
+          var customList = Array.isArray(cfg.custom) ? cfg.custom : [];
+          var orderList = Array.isArray(cfg.order) ? cfg.order : [];
+
+          customList.forEach(function (c) {
+            if (!c || !c.id) return;
+            var titleId = c.id + "-title";
+            if (document.getElementById(titleId)) return;
+            var numPrefix = c.number ? "תיאוריה " + c.number + " — " : "";
+            var fullTitle = numPrefix + (c.title || "");
+            var sec = document.createElement("section");
+            sec.className = "window";
+            sec.setAttribute("aria-labelledby", titleId);
+            var paras = String(c.body || "")
+              .split(/\n+/)
+              .map(function (line) { return line.trim(); })
+              .filter(Boolean)
+              .map(function (line) { return "<p>" + esc(line) + "</p>"; })
+              .join("");
+            sec.innerHTML =
+              '<div class="window-title">' +
+              '<span id="' + esc(titleId) + '" class="window-title-text">' + esc(fullTitle) + "</span>" +
+              '<div class="window-controls">' +
+              '<button type="button" class="win-btn win-minimize" aria-expanded="true" aria-label="מזער חלון ' + esc(fullTitle) + '">_</button>' +
+              '<button type="button" class="win-btn win-close" aria-label="סגור חלון ' + esc(fullTitle) + '">×</button>' +
+              "</div></div>" +
+              '<div class="window-body">' + paras + "</div>";
+            windowsWrap.appendChild(sec);
+          });
+
+          if (orderList.length) {
+            orderList.forEach(function (cid) {
+              var el = windowsWrap.querySelector('.window[aria-labelledby="' + cid + '-title"]');
+              if (el) windowsWrap.appendChild(el);
+            });
+          }
+        })
+        .catch(function (err) {
+          console.warn("Conspiracies config load error:", err);
+        });
+    }
+
     Promise.all([
       window.BELLA_DB.collection("comments").where("status", "==", "approved").get(),
       window.BELLA_DB.collection("deleted_comments").get().catch(function () { return null; }),
