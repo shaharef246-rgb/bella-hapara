@@ -724,6 +724,14 @@
       });
   }
 
+  // ---------- מעבר נסתר לממשק הניהול בלחיצה על האות "ש" ----------
+  var secretTrigger = document.getElementById("secret-admin-trigger");
+  if (secretTrigger) {
+    secretTrigger.addEventListener("click", function () {
+      window.location.href = "admin.html";
+    });
+  }
+
   // ---------- טופס הצעת מוצר חדש מגולשים (נשמר ל-product_suggestions ב-Firestore) ----------
   var suggestToggleBtn = document.getElementById("suggest-product-toggle");
   var suggestPanel = document.getElementById("suggest-product-panel");
