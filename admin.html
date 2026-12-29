@@ -57,6 +57,7 @@
       <div class="admin-nav-tabs" role="tablist" aria-label="אזורי ניהול">
         <button type="button" class="admin-tab-btn is-active" data-admin-tab="comments" role="tab" aria-selected="true">תגובות</button>
         <button type="button" class="admin-tab-btn" data-admin-tab="products" role="tab" aria-selected="false">הוספת מוצרים</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="suggestions" role="tab" aria-selected="false">הצעות למוצרים (<span id="suggestions-tab-count">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-admin-tab="links" role="tab" aria-selected="false">ניהול קישורים</button>
         <button type="button" class="admin-tab-btn" data-admin-tab="conspiracies" role="tab" aria-selected="false">תיאוריות קונספירציה</button>
       </div>
@@ -159,6 +160,15 @@
         <section class="admin-card">
           <h2>מוצרים שהוספת מהניהול (<span id="custom-products-count">0</span>)</h2>
           <div id="custom-products-list" class="admin-list"></div>
+        </section>
+      </div>
+
+      <!-- טאב 2.5: הצעות למוצרים מגולשים -->
+      <div id="admin-tab-suggestions" class="admin-tab-panel" hidden>
+        <section class="admin-card">
+          <h2>הצעות למוצרים מגולשים (<span id="suggestions-count">0</span>)</h2>
+          <p class="admin-note">כאן אפשר לערוך ולהשלים פרטים חסרים (קטגוריה, מחיר, מלאי, תיאור, תמונה) ואז לאשר ולהוסיף כמוצר אמיתי לאתר, או למחוק.</p>
+          <div id="suggestions-list" class="admin-list"></div>
         </section>
       </div>
 
