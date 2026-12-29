@@ -41,6 +41,12 @@
   var pendingImageDataUrl = "";
   var customProducts = [];
 
+  // Suggestions elements
+  var suggestionsTabCountEl = document.getElementById("suggestions-tab-count");
+  var suggestionsCountEl = document.getElementById("suggestions-count");
+  var suggestionsListEl = document.getElementById("suggestions-list");
+  var productSuggestions = [];
+
   // Links elements
   var addLinkForm = document.getElementById("admin-add-link-form");
   var linkPosEl = document.getElementById("link-pos");
@@ -271,6 +277,44 @@
       .join("");
   }
 
+  function renderSuggestions() {
+    if (suggestionsTabCountEl) suggestionsTabCountEl.textContent = String(productSuggestions.length);
+    if (suggestionsCountEl) suggestionsCountEl.textContent = String(productSuggestions.length);
+    if (!suggestionsListEl) return;
+    if (!productSuggestions.length) {
+      suggestionsListEl.innerHTML = '<p class="no-comments">אין כרגע הצעות למוצרים חדשים.</p>';
+      return;
+    }
+    suggestionsListEl.innerHTML = productSuggestions
+      .map(function (s) {
+        return (
+          '<article class="admin-comment-item">' +
+          '<div class="admin-comment-top">' +
+          '<div><span class="admin-product-tag">הצעה חדשה</span><strong>' + esc(s.name) + "</strong></div>" +
+          '<span class="admin-date">' + esc(formatDate(s.createdAt)) + "</span>" +
+          "</div>" +
+          (s.image ? '<img src="' + esc(s.image) + '" alt="" style="max-height:90px;border-radius:6px;margin-bottom:0.45rem;">' : "") +
+          '<p class="admin-comment-text">' + esc(s.description || "(ללא תיאור)") + "</p>" +
+          '<p class="admin-note" style="margin-bottom:0.5rem;">מחיר מוצע: ' + esc(s.price || "לא צוין") + "</p>" +
+          '<form class="admin-suggestion-form admin-form-grid" data-id="' + esc(s.id) + '">' +
+          '<label>שם המוצר <input type="text" name="name" value="' + esc(s.name || "") + '" required></label>' +
+          '<label>קטגוריה <input type="text" name="category" list="prod-categories-list" value="כללי" required></label>' +
+          '<label>מחיר <input type="text" name="price" value="' + esc(s.price || "") + '" required placeholder="למשל: 3² שקל"></label>' +
+          '<label>מצב מלאי (אופציונלי — ריק = רנדומלי) <input type="text" name="stock" placeholder="למשל: -π / 2"></label>' +
+          '<label>קישור תמונה / Data URL <input type="text" name="image" value="' + esc(s.image || "") + '" placeholder="https://... או להעלות קובץ למטה"></label>' +
+          '<label>העלאת תמונה חלופית <input type="file" name="imageFile" accept="image/*"></label>' +
+          '<label class="admin-full-width">תיאור המוצר <textarea name="description" rows="2" required placeholder="תיאור המוצר...">' + esc(s.description || "") + "</textarea></label>" +
+          '<div class="admin-comment-actions admin-full-width">' +
+          '<button type="submit" class="admin-btn-approve">אשר והוסף כמוצר</button>' +
+          '<button type="button" class="admin-btn-delete" data-suggest-action="delete" data-id="' + esc(s.id) + '">מחק הצעה</button>' +
+          "</div>" +
+          "</form>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
   function renderLinks() {
     linksCountEl.textContent = String(currentLinks.length);
     if (linkPosEl) linkPosEl.max = String(currentLinks.length + 1);
@@ -376,7 +420,8 @@
       db.collection("edited_comments").get().catch(function () { return null; }),
       db.collection("custom_products").get().catch(function () { return null; }),
       db.collection("site_config").doc("links").get().catch(function () { return null; }),
-      db.collection("site_config").doc("conspiracies").get().catch(function () { return null; })
+      db.collection("site_config").doc("conspiracies").get().catch(function () { return null; }),
+      db.collection("product_suggestions").get().catch(function () { return null; })
     ])
       .then(function (results) {
         var snapshot = results[0];
@@ -385,6 +430,21 @@
         var customProdSnap = results[3];
         var linksDoc = results[4];
         var conspDoc = results[5];
+        var suggestSnap = results[6];
+
+        // Product suggestions
+        productSuggestions = [];
+        if (suggestSnap) {
+          suggestSnap.forEach(function (doc) {
+            var s = doc.data() || {};
+            s.id = doc.id;
+            productSuggestions.push(s);
+          });
+          productSuggestions.sort(function (a, b) {
+            return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+          });
+        }
+        renderSuggestions();
 
         // Custom products
         customProducts = [];
@@ -673,6 +733,20 @@
 
   // ---------- פעולות לחיצה (תגובות, מוצרים, קישורים, קונספירציות) ----------
   document.addEventListener("click", function (event) {
+    // מחיקת הצעת מוצר
+    var suggestDelBtn = event.target.closest('[data-suggest-action="delete"]');
+    if (suggestDelBtn && db) {
+      var sid = suggestDelBtn.getAttribute("data-id");
+      if (!sid) return;
+      suggestDelBtn.disabled = true;
+      db.collection("product_suggestions").doc(sid).delete().then(loadAll).catch(function (err) {
+        console.error(err);
+        suggestDelBtn.disabled = false;
+        setStatus("שגיאה במחיקת ההצעה.");
+      });
+      return;
+    }
+
     // פעולות על קישורים
     var linkBtn = event.target.closest("[data-link-action]");
     if (linkBtn && db) {
@@ -793,8 +867,60 @@
     }
   });
 
-  // ---------- שמירת עריכת תגובה / מוצר ----------
+  // ---------- שמירת עריכת תגובה / מוצר / אישור הצעת מוצר ----------
   document.addEventListener("submit", function (event) {
+    var suggestForm = event.target.closest(".admin-suggestion-form");
+    if (suggestForm && db) {
+      event.preventDefault();
+      var sid = suggestForm.getAttribute("data-id");
+      var sName = suggestForm.querySelector('input[name="name"]').value.trim();
+      var sCat = suggestForm.querySelector('input[name="category"]').value.trim() || "כללי";
+      var sPriceRaw = suggestForm.querySelector('input[name="price"]').value.trim();
+      var sStockRaw = suggestForm.querySelector('input[name="stock"]').value.trim();
+      var sDesc = suggestForm.querySelector('textarea[name="description"]').value.trim();
+      var sImageUrl = suggestForm.querySelector('input[name="image"]').value.trim();
+      var sFileInput = suggestForm.querySelector('input[name="imageFile"]');
+      var sFile = sFileInput && sFileInput.files && sFileInput.files[0];
+
+      var submitBtn = suggestForm.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("מאשר ומוסיף מוצר...");
+
+      var imgPromise = sFile ? compressImageFile(sFile) : Promise.resolve(sImageUrl);
+      imgPromise
+        .then(function (finalImg) {
+          if (!finalImg) {
+            alert("נא להוסיף תמונה (קישור או קובץ) לפני האישור.");
+            if (submitBtn) submitBtn.disabled = false;
+            return null;
+          }
+          var priceLabel = sPriceRaw.indexOf("מחיר:") === 0 ? sPriceRaw : "מחיר: " + sPriceRaw;
+          var stockLabel = sStockRaw
+            ? (sStockRaw.indexOf("מצב מלאי:") === 0 ? sStockRaw : "מצב מלאי: " + sStockRaw)
+            : randomMathStock();
+
+          return db.collection("custom_products").add({
+            name: sName,
+            category: sCat,
+            image: finalImg,
+            imageAlt: sName,
+            description: sDesc,
+            priceLabel: priceLabel,
+            stockLabel: stockLabel,
+            draft: false,
+            createdAt: new Date().toISOString()
+          }).then(function () {
+            return db.collection("product_suggestions").doc(sid).delete();
+          }).then(loadAll);
+        })
+        .catch(function (err) {
+          console.error(err);
+          if (submitBtn) submitBtn.disabled = false;
+          setStatus("שגיאה באישור ההצעה.");
+        });
+      return;
+    }
+
     var prodEditForm = event.target.closest(".admin-prod-edit-form");
     if (prodEditForm && db) {
       event.preventDefault();
