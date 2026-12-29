@@ -946,3 +946,26 @@ body.directory h1 {
   border: 1px solid var(--tan);
   text-align: center;
 }
+
+.suggest-product-wrap {
+  margin-top: 2rem;
+  text-align: center;
+}
+.suggest-product-toggle {
+  font-size: 1.08rem;
+  font-weight: 800;
+  padding: 0.85rem 1.75rem;
+  border-radius: 12px;
+}
+.suggest-product-panel {
+  margin-top: 1rem;
+  background: var(--paper);
+  border: 2px dashed var(--tan);
+  border-radius: 14px;
+  padding: 1.25rem;
+  text-align: start;
+}
+.suggest-product-panel[hidden] { display: none; }
+.suggest-product-panel h3 { margin: 0 0 0.25rem; }
+.suggest-product-note { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
+.suggest-submit-btn { font-weight: 800; }
