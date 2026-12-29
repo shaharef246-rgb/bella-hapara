@@ -80,6 +80,45 @@
       <noscript>
         <p>המוצרים דורשים JavaScript. בלה מתנצלת, ואז חוזרת בה.</p>
       </noscript>
+
+      <div class="suggest-product-wrap">
+        <button type="button" id="suggest-product-toggle" class="suggest-product-toggle" aria-expanded="false">
+          הצע לבלה מוצר חדש
+        </button>
+        <div id="suggest-product-panel" class="suggest-product-panel" hidden>
+          <h3>יש לך רעיון למוצר שחייב להיות בחנות?</h3>
+          <p class="suggest-product-note">רק שם המוצר חובה — כל השאר אופציונלי לגמרי.</p>
+          <form id="suggest-product-form" class="admin-form-grid">
+            <label>
+              שם המוצר *
+              <input type="text" id="suggest-name" required placeholder="למשל: מטרייה הפוכה">
+            </label>
+            <label>
+              מחיר מוצע (אופציונלי)
+              <input type="text" id="suggest-price" placeholder="למשל: 3² שקל">
+            </label>
+            <label>
+              תמונה מהמחשב (אופציונלי)
+              <input type="file" id="suggest-image-file" accept="image/*">
+            </label>
+            <label>
+              או קישור לתמונה (אופציונלי)
+              <input type="url" id="suggest-image-url" placeholder="https://...">
+            </label>
+            <div id="suggest-image-preview-wrap" class="admin-full-width" hidden>
+              <img id="suggest-image-preview" alt="תצוגה מקדימה" style="max-height:130px;border-radius:8px;border:1px solid #ccc;">
+            </div>
+            <label class="admin-full-width">
+              תיאור המוצר (אופציונלי)
+              <textarea id="suggest-desc" rows="3" placeholder="מה המוצר עושה ולמה אף אחד אחר לא מוכר אותו?"></textarea>
+            </label>
+            <div class="admin-full-width">
+              <button type="submit" class="suggest-submit-btn">שלח הצעה לבלה</button>
+              <p id="suggest-status" class="form-response" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
