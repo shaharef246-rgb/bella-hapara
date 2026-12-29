@@ -349,6 +349,28 @@ window.BELLA_DATA = {
       priceLabel: "מחיר: x דולר סינגפורי, כאשר log₃27 = x",
       stockLabel: "מצב מלאי: -273.15i",
       draft: false
+    },
+    {
+      id: "wall-curtain",
+      category: "בית וריהוט",
+      name: "וילון עם דוגמת קיר",
+      image: "assets/wall-curtain.webp",
+      imageAlt: "וילון עם דוגמת קיר",
+      description: "רוצים חלון, אבל רק כשאתם מחליטים? הכירו את הוילון עם דוגמת הקיר של בלה הפרה! כשהוילון סגור, הקיר נראה רציף והחלון נעלם לגמרי. מושכים את הקצה, והחלון חוזר עם כל האור. מגיע בהתאמה אישית לצבע הקיר שלכם, כולל המרקם.",
+      priceLabel: "מחיר: 3.00 זלוטי פולני למטר",
+      stockLabel: "מצב מלאי: -7.07i",
+      draft: false
+    },
+    {
+      id: "heating-pillow",
+      category: "בית וריהוט",
+      name: "כרית מחממת",
+      image: "assets/heating-pillow.webp",
+      imageAlt: "כרית מחממת",
+      description: "החדר קפוא, אבל הראש חם. הכירו את הכרית המחממת של בלה הפרה! כרית שמתחממת מבפנים ומחממת את כל הראש, האוזניים והצוואר, עם שלוש דרגות חום: פושר, נעים וחם. מחברים לחשמל, מניחים את הראש, והחורף נשאר בחוץ. מתאימה ללילות קרים ולכל מי שהכרית שלו תמיד קרה מדי.",
+      priceLabel: "מחיר: 3×1 ריאל סעודי",
+      stockLabel: "מצב מלאי: e² - 1",
+      draft: false
     }
     // ,{
     //   id: "product-id-in-english",
@@ -1661,5 +1683,63 @@ window.BELLA_DATA = {
     // ,{ id: "c22", productId: "tetrahedron-toaster", author: "כינוי", rating: 5, text: "תגובה", status: "approved" }
     // תבנית להוספת תגובה כללית על החנות:
     // ,{ id: "c23", target: "shop", author: "כינוי", rating: 4, text: "תגובה", status: "approved" }
+  ],
+
+  defaultLinks: [
+    {
+      id: "link-maps",
+      url: "https://maps.app.goo.gl/2kGhxwSBvdQjvmPy5?g_st=aw",
+      label: "בלה הפרה בגוגל מפות",
+      note: "— החנות עצמה. לא מוכרת כלום, גם שם."
+    },
+    {
+      id: "link-eincyclopedia",
+      url: "https://eincyclopedia.org/wiki/%D7%A2%D7%9E%D7%95%D7%93_%D7%A8%D7%90%D7%A9%D7%99",
+      label: "",
+      note: ""
+    },
+    {
+      id: "link-cow",
+      url: "https://findtheinvisiblecow.com/",
+      label: "",
+      note: ""
+    },
+    {
+      id: "link-pointer",
+      url: "https://pointerpointer.com/",
+      label: "",
+      note: ""
+    },
+    {
+      id: "link-toilet",
+      url: "https://papertoilet.com/",
+      label: "",
+      note: ""
+    },
+    {
+      id: "link-cats",
+      url: "https://cat-bounce.com/",
+      label: "",
+      note: ""
+    },
+    {
+      id: "link-doge",
+      url: "https://longdogechallenge.com/",
+      label: "",
+      note: ""
+    }
+  ],
+
+  defaultConspiracies: [
+    { id: "conspiracy-10", title: "תיאוריה 10 — למה איילון תמיד חסום?" },
+    { id: "conspiracy-9", title: "תיאוריה 9 — מזימת הנזלת והטישו" },
+    { id: "conspiracy-8", title: "תיאוריה 8 — כיסא הפלסטיק של כתר" },
+    { id: "conspiracy-7", title: "תיאוריה 7 — הפתיתים ומלכודת הפסח" },
+    { id: "conspiracy-6", title: "תיאוריה 6 — מרכך השיער וניטרול החשמל הסטטי" },
+    { id: "conspiracy-5", title: "תיאוריה 5 — תעשיית הטבק ולובי הפירומנים" },
+    { id: "conspiracy-4", title: "תיאוריה 4 — סודן והתחנה המרכזית בתל אביב" },
+    { id: "conspiracy-3", title: "תיאוריה 3 — הרינג לבן והרינג אדום" },
+    { id: "conspiracy-2", title: "תיאוריה 2 — כובעי המשמר והגולגולת המוארכת" },
+    { id: "conspiracy-1", title: "תיאוריה 1 — כובעי המשמר והחייזרים" }
   ]
 };
