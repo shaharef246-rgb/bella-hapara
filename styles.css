@@ -900,3 +900,49 @@ body.directory h1 {
   border: 1px solid var(--tan);
   border-radius: 6px;
 }
+
+.admin-nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
+}
+.admin-tab-btn {
+  padding: 0.55rem 1rem;
+  font-size: 0.96rem;
+}
+.admin-tab-btn.is-active {
+  background: var(--brown) !important;
+  color: #fff !important;
+  border-color: var(--brown) !important;
+}
+.admin-tab-panel[hidden] { display: none; }
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.admin-form-grid label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.admin-form-grid input,
+.admin-form-grid select,
+.admin-form-grid textarea {
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--tan);
+  border-radius: 6px;
+  background: #fff;
+}
+.admin-full-width { grid-column: 1 / -1; }
+.admin-order-actions { flex-wrap: wrap; align-items: center; }
+.admin-pos-input {
+  width: 64px;
+  font: inherit;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--tan);
+  text-align: center;
+}
