@@ -969,3 +969,13 @@ body.directory h1 {
 .suggest-product-panel h3 { margin: 0 0 0.25rem; }
 .suggest-product-note { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
 .suggest-submit-btn { font-weight: 800; }
+
+.directory-box a.secret-admin-letter,
+.directory-box a.secret-admin-letter:visited,
+.directory-box a.secret-admin-letter:hover,
+.directory-box a.secret-admin-letter:active {
+  color: inherit;
+  text-decoration: none;
+  font-weight: inherit;
+  cursor: text;
+}
