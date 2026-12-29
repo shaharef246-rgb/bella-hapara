@@ -724,6 +724,118 @@
       });
   }
 
+  // ---------- טופס הצעת מוצר חדש מגולשים (נשמר ל-product_suggestions ב-Firestore) ----------
+  var suggestToggleBtn = document.getElementById("suggest-product-toggle");
+  var suggestPanel = document.getElementById("suggest-product-panel");
+  var suggestForm = document.getElementById("suggest-product-form");
+  var suggestFileEl = document.getElementById("suggest-image-file");
+  var suggestUrlEl = document.getElementById("suggest-image-url");
+  var suggestPreviewWrap = document.getElementById("suggest-image-preview-wrap");
+  var suggestPreviewImg = document.getElementById("suggest-image-preview");
+  var suggestStatusEl = document.getElementById("suggest-status");
+  var suggestImageDataUrl = "";
+
+  function compressSuggestionImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("שגיאה בקריאת הקובץ")); };
+      reader.onload = function (ev) {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("הקובץ אינו תמונה תקינה")); };
+        img.onload = function () {
+          var maxDim = 800;
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          var out = canvas.toDataURL("image/webp", 0.82);
+          if (out.indexOf("data:image/webp") !== 0) out = canvas.toDataURL("image/jpeg", 0.82);
+          resolve(out);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (suggestToggleBtn && suggestPanel) {
+    suggestToggleBtn.addEventListener("click", function () {
+      var isHidden = suggestPanel.hidden;
+      suggestPanel.hidden = !isHidden;
+      suggestToggleBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+    });
+  }
+
+  if (suggestFileEl) {
+    suggestFileEl.addEventListener("change", function () {
+      var file = suggestFileEl.files && suggestFileEl.files[0];
+      if (!file) {
+        suggestImageDataUrl = "";
+        if (suggestPreviewWrap) suggestPreviewWrap.hidden = true;
+        return;
+      }
+      compressSuggestionImage(file)
+        .then(function (dataUrl) {
+          suggestImageDataUrl = dataUrl;
+          if (suggestPreviewImg) suggestPreviewImg.src = dataUrl;
+          if (suggestPreviewWrap) suggestPreviewWrap.hidden = false;
+        })
+        .catch(function (err) {
+          if (suggestStatusEl) suggestStatusEl.textContent = err.message;
+          suggestImageDataUrl = "";
+        });
+    });
+  }
+
+  if (suggestForm) {
+    suggestForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var name = document.getElementById("suggest-name").value.trim();
+      if (!name) return;
+      var desc = document.getElementById("suggest-desc").value.trim();
+      var price = document.getElementById("suggest-price").value.trim();
+      var image = suggestImageDataUrl || (suggestUrlEl ? suggestUrlEl.value.trim() : "");
+      var submitBtn = suggestForm.querySelector('button[type="submit"]');
+
+      if (!window.BELLA_DB) {
+        if (suggestStatusEl) suggestStatusEl.textContent = "שגיאה: בסיס הנתונים לא מחובר.";
+        return;
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (suggestStatusEl) suggestStatusEl.textContent = "שולח הצעה לבלה...";
+
+      window.BELLA_DB.collection("product_suggestions")
+        .add({
+          name: name,
+          description: desc,
+          price: price,
+          image: image,
+          status: "pending",
+          createdAt: new Date().toISOString()
+        })
+        .then(function () {
+          suggestForm.reset();
+          suggestImageDataUrl = "";
+          if (suggestPreviewWrap) suggestPreviewWrap.hidden = true;
+          if (submitBtn) submitBtn.disabled = false;
+          if (suggestStatusEl) {
+            suggestStatusEl.textContent = "ההצעה נשלחה לבלה! צוות החדשנות החדשני יבחן אותה מתישהו.";
+          }
+        })
+        .catch(function (err) {
+          console.error("Suggestion save error:", err);
+          if (submitBtn) submitBtn.disabled = false;
+          if (suggestStatusEl) suggestStatusEl.textContent = "שגיאה בשליחת ההצעה (בדוק Firestore Rules עבור product_suggestions).";
+        });
+    });
+  }
+
   // ---------- טופס תגובה עם דירוג כוכבים (שמירה ב-Firestore) ----------
   document.addEventListener("submit", function (event) {
     var form = event.target.closest(".fake-comment-form");
